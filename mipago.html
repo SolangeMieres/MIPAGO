@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="es">
+ <head>
+  <meta charset="UTF-8">
+  <title>Refresh Mi Pago - Banco Credicoop</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap');
+    * { font-family: 'Poppins', sans-serif; }
+    .glass-effect { background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    .gradient-primary { background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%); }
+    .gradient-success { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    .theme-card { transition: all 0.3s ease; cursor: pointer; height: 100%; display: flex; flex-direction: column; }
+    .theme-card:hover { transform: translateY(-5px); background: rgba(59, 130, 246, 0.1); }
+    .admin-tab-btn.active { border-bottom: 2px solid #3b82f6; color: #3b82f6; }
+    .faq-scroll::-webkit-scrollbar { width: 8px; }
+    .faq-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 10px; }
+    .faq-scroll::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.5); border-radius: 10px; }
+  </style>
+ </head>
+ <body class="h-screen bg-slate-950 text-white overflow-hidden">
+  <div id="app" class="h-full w-full overflow-auto">
+   
+   <nav class="sticky top-0 z-40 glass-effect border-b border-blue-500/20 p-4">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+      <h1 class="text-xl font-bold flex items-center gap-2">Mi Pago <span class="text-blue-400 font-light italic text-sm">Refresh 2026</span></h1>
+      <div class="flex items-center gap-2 md:gap-4">
+       <button id="btn-open-faq" class="bg-blue-600/20 px-3 md:px-4 py-2 rounded-lg border border-blue-400/50 text-[10px] font-bold uppercase tracking-widest hover:bg-blue-500/40 text-blue-300 flex items-center gap-2 transition"><i data-lucide="help-circle" class="w-4 h-4"></i> <span class="hidden md:inline">Ayuda / FAQ</span></button>
+       <div id="navbar-points" class="bg-blue-500/10 px-4 py-2 rounded-lg font-bold text-blue-400 border border-blue-500/20">0 pts</div>
+       <button id="btn-open-admin" class="bg-purple-500/20 px-4 py-2 rounded-lg border border-purple-400/50 text-[10px] font-bold uppercase tracking-widest hover:bg-purple-500/40">Admin</button>
+      </div>
+    </div>
+   </nav>
+
+   <main class="max-w-7xl mx-auto px-4 py-8">
+    <div id="hero-section" class="text-center p-12 md:p-20 glass-effect rounded-[3rem] border border-blue-500/20 my-10 shadow-2xl relative overflow-hidden">
+      <div class="inline-block bg-blue-600/20 text-blue-400 px-4 py-1 rounded-full text-[10px] font-bold mb-6 uppercase tracking-widest border border-blue-500/30">Actualización GDS</div>
+      <h2 class="text-5xl font-black mb-6 leading-tight">Módulo de Refuerzo <br><span class="text-blue-500 italic">Plataforma Mi Pago</span></h2>
+      <p class="mb-10 text-blue-200 text-lg max-w-2xl mx-auto leading-relaxed italic">"Este espacio funciona como un <strong>Refresh</strong> técnico. El objetivo es consolidar conceptos clave."</p>
+      <div class="max-w-md mx-auto bg-white/5 p-8 rounded-[2.5rem] border border-white/10 shadow-inner">
+          <div class="grid grid-cols-1 gap-4 mb-6 text-left">
+              <div><label class="text-[10px] font-bold text-blue-400 uppercase ml-3 mb-2 block tracking-widest">Nombre</label><input type="text" id="input-fname" placeholder="Ingresá tu nombre" class="w-full bg-slate-900 border border-white/10 p-4 rounded-2xl focus:border-blue-500 focus:outline-none transition"></div>
+              <div><label class="text-[10px] font-bold text-blue-400 uppercase ml-3 mb-2 block tracking-widest">Apellido</label><input type="text" id="input-lname" placeholder="Ingresá tu apellido" class="w-full bg-slate-900 border border-white/10 p-4 rounded-2xl focus:border-blue-500 focus:outline-none transition"></div>
+          </div>
+          <button id="btn-start" class="w-full gradient-primary py-5 rounded-2xl font-bold text-xl shadow-xl hover:scale-[1.02] transition-all">Comenzar Evaluación</button>
+      </div>
+    </div>
+
+    <div id="main-course-container" style="display: none;">
+        <div id="stats-area" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 text-center">
+          <div class="glass-effect p-6 rounded-3xl border border-green-500/20"><p class="text-[10px] opacity-50 uppercase font-bold">Módulos</p><p id="count" class="text-4xl font-black">0/11</p></div>
+          <div class="glass-effect p-6 rounded-3xl border border-orange-500/20"><p class="text-[10px] opacity-50 uppercase font-bold">Avance</p><p id="perc" class="text-4xl font-black">0%</p></div>
+          <div class="glass-effect p-6 rounded-3xl border border-blue-500/20"><p class="text-[10px] opacity-50 uppercase font-bold">Puntos</p><p id="pts" class="text-4xl font-black">0</p></div>
+        </div>
+        <div id="themes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </div>
+
+    <div id="theme-view" style="display: none;" class="glass-effect p-8 md:p-12 rounded-[3rem] border border-blue-500/20 max-w-6xl mx-auto shadow-2xl">
+      <button id="btn-back" class="mb-8 text-blue-400 flex items-center gap-2 hover:text-blue-200 transition font-bold"><i data-lucide="chevron-left"></i> Volver a los módulos</button>
+      <h2 id="v-title" class="text-4xl font-black mb-3 leading-tight"></h2>
+      <p id="v-enfoque" class="text-lg text-blue-300 italic mb-10 pb-4 border-b border-white/10"></p>
+      <div id="v-video" class="mb-10 shadow-2xl rounded-3xl overflow-hidden max-w-3xl mx-auto border border-white/10" style="display: none;"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div class="lg:col-span-7">
+              <div class="glass-effect p-8 rounded-[2rem] border border-purple-500/30 bg-purple-500/5 shadow-2xl">
+                  <h3 class="text-purple-400 font-bold mb-8 uppercase text-[10px] tracking-widest italic">Validación Operativa</h3>
+                  <div id="quiz-container"></div>
+                  <button id="v-btn" class="w-full gradient-success py-5 rounded-2xl font-bold text-xl mt-8 shadow-xl transition-all hover:scale-[1.02]">Confirmar Respuesta</button>
+              </div>
+          </div>
+          <div class="lg:col-span-5">
+              <div class="sticky top-24">
+                  <h3 class="text-blue-400 font-bold mb-4 uppercase text-[10px] tracking-widest italic">Información de Refuerzo</h3>
+                  <div id="v-content" class="bg-white/5 p-8 rounded-[2rem] leading-relaxed text-xs text-blue-100/70 border border-white/5 shadow-inner italic"></div>
+              </div>
+          </div>
+      </div>
+    </div>
+
+    <div id="cert-view" style="display: none;" class="text-center py-10">
+      <div id="cert-card" class="glass-effect p-16 md:p-20 border-2 border-yellow-500/40 inline-block w-full max-w-4xl bg-slate-950 rounded-[4rem] shadow-2xl">
+        <h2 class="text-6xl font-black text-white mb-2 italic">CERTIFICADO</h2>
+        <div id="cert-score-display" class="text-3xl mb-12 bg-white/5 inline-block px-10 py-3 rounded-full text-yellow-400 font-mono border border-white/10">0%</div>
+        <h3 id="cert-user" class="text-5xl font-black mb-8 text-white uppercase border-b-4 border-blue-500 inline-block pb-2"></h3>
+        <p class="text-blue-200 text-xl max-w-xl mx-auto leading-relaxed mb-12 italic tracking-tight">Ha completado satisfactoriamente la capacitación de actualización sobre procesos de soporte Mi Pago.</p>
+        <p id="cert-date" class="opacity-40 text-xs mb-10"></p>
+        <div id="cert-actions"><button id="btn-download-cert" class="gradient-primary px-12 py-5 rounded-2xl font-bold text-xl mb-10">Descargar Comprobante</button></div>
+      </div>
+      <div id="cert-summary" class="mt-12 text-left max-w-4xl mx-auto glass-effect p-8 rounded-[2.5rem] border border-white/10 shadow-2xl">
+        <h3 class="text-2xl font-black mb-6 text-blue-400 italic">Detalle de tu evaluación</h3>
+        <div id="cert-answers-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </div>
+   </main>
+
+   <div id="faq-panel" style="display: none;" class="fixed inset-0 bg-slate-950/95 z-[100] p-4 md:p-10 overflow-auto backdrop-blur-md faq-scroll">
+       <div class="max-w-5xl mx-auto glass-effect p-8 md:p-14 rounded-[3rem] border border-blue-500/30 shadow-2xl relative mt-4 mb-10">
+           <button id="btn-close-faq" class="absolute top-8 right-8 text-slate-400 hover:text-white transition bg-white/5 p-2 rounded-full hover:bg-white/10"><i data-lucide="x" class="w-6 h-6"></i></button>
+           <h2 class="text-4xl font-black text-white mb-2">Manual de Soporte <span class="text-blue-400 italic font-light">Mi Pago</span></h2>
+           <p class="text-blue-200 mb-10 pb-6 border-b border-white/10 text-lg">Preguntas Frecuentes y Funciones Clave</p>
+           <div class="space-y-10 text-sm text-slate-300 leading-relaxed">
+               
+               <div class="bg-slate-900/50 p-8 rounded-3xl border border-white/5">
+                   <h3 class="text-2xl font-bold text-blue-400 mb-6 flex items-center gap-3"><i data-lucide="rocket" class="w-6 h-6"></i> 1. Primeros Pasos y Adhesión</h3>
+                   <h4 class="text-lg font-bold text-white mb-2">¿Cómo me adhiero a Mi Pago?</h4>
+                   <ul class="list-disc pl-5 mb-6 space-y-2">
+                       <li>Ingresá a www.mipago.coop y hacé clic en Adherite.</li>
+                       <li>Completá todos los datos. Te llega un mail “Nueva Empresa Creada”.</li>
+                       <li>Entrá a la Banca Empresa a Operaciones Preparadas – Firmar operaciones. Firmá con clave móvil.</li>
+                   </ul>
+                   <h4 class="text-lg font-bold text-white mb-2">Primer Acceso a la Plataforma</h4>
+                   <p class="mb-4">Ingresá con las credenciales recibidas. Cambiá la contraseña temporal desde <b>Mi cuenta – Editar</b>.</p>
+                   <h4 class="text-lg font-bold text-white mb-2">Solicitar Medios de Pago</h4>
+                   <ul class="list-disc pl-5 mb-4 space-y-2">
+                       <li><b>Débitos en cuenta bancaria:</b> Empresas – medios de pago – Solicitar. (7 a 10 días hábiles).</li>
+                       <li><b>Tarjetas de crédito y débito:</b> Empresas – medios de pago – Solicitar. (Hasta 7 días hábiles).</li>
+                   </ul>
+               </div>
+
+               <div class="bg-slate-900/50 p-8 rounded-3xl border border-white/5">
+                   <h3 class="text-2xl font-bold text-purple-400 mb-6 flex items-center gap-3"><i data-lucide="users" class="w-6 h-6"></i> 2. Gestión de Clientes</h3>
+                   <h4 class="text-lg font-bold text-white mb-2">¿Cómo subo clientes masivamente?</h4>
+                   <ul class="list-disc pl-5 mb-6 space-y-2">
+                       <li>Entrá en Clientes – Importar. Descargá la plantilla modelo.</li>
+                       <li>Completá el archivo Excel/CSV y subí el archivo desde Alta Masiva de CLIENTES.</li>
+                   </ul>
+               </div>
+
+               <div class="bg-slate-900/50 p-8 rounded-3xl border border-white/5">
+                   <h3 class="text-2xl font-bold text-green-400 mb-6 flex items-center gap-3"><i data-lucide="credit-card" class="w-6 h-6"></i> 3. Medios de Pago y Modalidades</h3>
+                   <h4 class="text-lg font-bold text-white mb-2">¿Qué medios de pago están disponibles?</h4>
+                   <ul class="list-disc pl-5 mb-6 space-y-2">
+                       <li><b>Cupón de Pago:</b> Con código de barra o LINK. PagoFacil, RapiPago, ProvinciaNet.</li>
+                       <li><b>Tarjetas de Crédito y Débito:</b> Agrega un QR para abonar mediante celular.</li>
+                       <li><b>Débito Directo:</b> Para cobrar mediante CBU o Alias.</li>
+                   </ul>
+               </div>
+
+               <div class="bg-slate-900/50 p-8 rounded-3xl border border-white/5">
+                   <h3 class="text-2xl font-bold text-orange-400 mb-6 flex items-center gap-3"><i data-lucide="file-text" class="w-6 h-6"></i> 4. Operaciones y Cobros</h3>
+                   <h4 class="text-lg font-bold text-white mb-2">¿Cómo genero operaciones?</h4>
+                   <ul class="list-disc pl-5 mb-6 space-y-2">
+                       <li><b>Individual:</b> OPERACIONES – AGREGAR. (Solo cupón o enlace único).</li>
+                       <li><b>Masiva:</b> OPERACIONES – IMPORTAR. Descargá plantilla, completá, subí y confirmá.</li>
+                   </ul>
+               </div>
+
+               <div class="bg-slate-900/50 p-8 rounded-3xl border border-white/5">
+                   <h3 class="text-2xl font-bold text-red-400 mb-6 flex items-center gap-3"><i data-lucide="bar-chart" class="w-6 h-6"></i> 5. Consultas, Reportes y Estados</h3>
+                   <h4 class="text-lg font-bold text-white mb-2">Significado de los Estados</h4>
+                   <ul class="list-disc pl-5 space-y-2">
+                       <li><b>Pago en proceso:</b> Cupón o débito generado. A la espera de pago.</li>
+                       <li><b>Pagada:</b> Tiene al menos un pago en estado Completado.</li>
+                       <li><b>Pago fallido:</b> Tiene al menos un pago rechazado.</li>
+                       <li><b>Cancelado:</b> Cancelada manualmente por la Empresa.</li>
+                   </ul>
+               </div>
+           </div>
+       </div>
+   </div>
+
+   <div id="admin-panel" style="display: none;" class="fixed inset-0 bg-slate-950 z-[100] p-10 overflow-auto">
+     <div class="max-w-7xl mx-auto">
+       <div class="flex justify-between items-center mb-10 border-b border-white/10 pb-8">
+         <h2 class="text-4xl font-black text-white">Gestión Central Mi Pago</h2>
+         <div class="flex gap-4">
+             <button id="btn-force-update" class="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-4 rounded-2xl font-bold transition uppercase text-[10px] tracking-widest shadow-xl">⚠️ Cargar Estructura 2026</button>
+             
+             <button id="btn-close-admin" class="bg-red-500/20 text-red-500 px-10 py-4 rounded-2xl font-bold border border-red-500/50 hover:bg-red-600 hover:text-white transition uppercase text-[10px] tracking-widest">Cerrar</button>
+         </div>
+       </div>
+       <div class="flex gap-10 mb-10 text-[10px] font-black tracking-widest text-slate-500 border-b border-white/5">
+           <button class="admin-tab-btn active transition pb-4 uppercase" data-target="tab-users">Operadores</button>
+           <button class="admin-tab-btn transition pb-4 uppercase" data-target="tab-editor">Editor</button>
+       </div>
+       <div id="tab-users" class="admin-content-tab">
+           <div class="flex justify-between items-center mb-8">
+               <h3 class="text-2xl font-bold text-blue-400 italic">Reporte de Desempeño</h3>
+               <button id="btn-export-csv" class="bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-2xl font-bold flex items-center gap-3 shadow-xl transition-all">Descargar Excel Reporte</button>
+           </div>
+           <div id="admin-users-list" class="grid grid-cols-1 gap-4"></div>
+       </div>
+       <div id="tab-editor" class="admin-content-tab hidden">
+           <div class="grid grid-cols-1 lg:grid-cols-3 gap-10 text-white">
+               <div id="editor-menu" class="space-y-3"></div>
+               <div id="editor-form" class="lg:col-span-2 glass-effect p-10 rounded-[3rem] border border-white/10 hidden">
+                   <h4 id="edit-mod-title" class="text-2xl font-black mb-8 text-blue-400"></h4>
+                   <div class="space-y-6">
+                       <div><label class="text-[10px] font-bold text-slate-500 uppercase">Título</label><input type="text" id="edit-title" class="w-full bg-slate-900 border border-white/10 p-4 rounded-2xl"></div>
+                       <div><label class="text-[10px] font-bold text-slate-500 uppercase">Enfoque / Objetivo</label><input type="text" id="edit-enfoque" class="w-full bg-slate-900 border border-white/10 p-4 rounded-2xl"></div>
+                       <div><label class="text-[10px] font-bold text-slate-500 uppercase">Contenido</label><textarea id="edit-content" rows="6" class="w-full bg-slate-900 border border-white/10 p-4 rounded-2xl text-xs italic"></textarea></div>
+                       <div><label class="text-[10px] font-bold text-slate-500 uppercase">Ruta de Video</label><input type="text" id="edit-video" class="w-full bg-slate-900 border border-white/10 p-4 rounded-2xl"></div>
+                       <div class="bg-white/5 p-8 rounded-3xl mt-6">
+                           <p class="font-black text-purple-400 mb-4 uppercase text-[10px] tracking-widest">Pregunta del Quiz</p>
+                           <input type="text" id="edit-q" class="w-full bg-slate-950 border border-white/10 p-4 rounded-2xl mb-4 font-bold">
+                           <div id="edit-options-list" class="grid grid-cols-1 gap-2"></div>
+                           <div class="mt-6 flex items-center gap-4">
+                               <label class="text-[10px] font-bold text-green-400 uppercase">Índice Correcta (0 a 3):</label>
+                               <input type="number" id="edit-correct" min="0" max="3" class="w-20 bg-slate-950 border border-white/10 p-2 rounded-xl text-center">
+                           </div>
+                       </div>
+                       <button id="btn-save-module" class="w-full gradient-success py-5 rounded-2xl font-bold text-xl mt-6">Sincronizar Cambios</button>
+                   </div>
+               </div>
+           </div>
+       </div>
+     </div>
+   </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getDatabase, ref, set, update, onValue, remove } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBIvy2AlZlG7rIbcTl5C5AttiGkBNyF8x0",
+      authDomain: "capacitacionmipago.firebaseapp.com",
+      projectId: "capacitacionmipago",
+      storageBucket: "capacitacionmipago.firebasestorage.app",
+      messagingSenderId: "622197230926",
+      appId: "1:622197230926:web:a15e75b0d38b3eed69621f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // ESTRUCTURA DE 11 MÓDULOS ACTUALIZADA CON RESPUESTAS MEZCLADAS
+const estructuraNueva = [
+    {
+        title: "Primeros pasos en la plataforma",
+        enfoque: "Entender por qué un comercio nos elige: agilidad y control total sin ser expertos en sistemas.",
+        content: "Mi Pago es la solución 'llave en mano' del Banco Credicoop. Su gran ventaja es la MULTISOCIEDAD. \n\n💡 Escenario de soporte: Si te llama un Administrador de Consorcios que maneja 10 edificios diferentes, Mi Pago es ideal para él porque puede gestionar las cobranzas de los 10 consorcios desde un solo usuario, centralizando todo el dinero en sus respectivas cuentas pero bajo un mismo panel de control.",
+        video: "",
+        quiz: { 
+            q: "Un administrador de 10 consorcios consulta si debe tener 10 usuarios diferentes para operar. ¿Qué le respondés?", 
+            opts: ["Sí, y cada uno debe tener una clave diferente", "Sí, por seguridad debe cerrar y abrir sesión cada vez", "No, Mi Pago permite gestionar múltiples empresas desde un mismo usuario centralizado", "No, pero el banco solo le permite gestionar hasta 3 consorcios"], 
+            correct: 2 
+        }
+    },
+  {
+        title: "Adhesión",
+        enfoque: "Cómo se formaliza el servicio y por qué es más rápido que un desarrollo propio.",
+        content: "El proceso de adhesión es el 'nacimiento' del comercio en la plataforma. Es fundamental explicarle al cliente que no necesita programar nada en su web. El banco le entrega una plataforma lista para usar. \n\n💡 Dato clave: Para casos de Multisociedad (como administradores de consorcios), la adhesión inicial se hace siempre con el CUIT y cuenta de la ADMINISTRACIÓN central, no de cada edificio. Una vez que firma la adhesión, el sistema dispara automáticamente las credenciales de acceso.",
+        video: "videos/adhesion.mp4",
+        quiz: { 
+            q: "Un Administrador de Consorcios llama porque quiere usar Mi Pago para cobrar las expensas de 5 edificios distintos y no sabe cómo registrarse. ¿Qué le indicamos según el manual de Ayuda?", 
+            opts: [
+                "Que debe crear un usuario y un mail diferente para cada uno de los edificios.", 
+                "Que debe pedir autorización comercial especial a su oficial de cuentas.", 
+                "Que complete el formulario de adhesión inicial solo con el CUIT y cuenta de la ADMINISTRACIÓN.", 
+                "Que el sistema solo permite administrar un máximo de 3 edificios."
+            ], 
+            correct: 2 
+        }
+    },
+    {
+        title: "Primer acceso y Recuperación",
+        enfoque: "Protocolo de 'Autogestión' para evitar tickets innecesarios a Sistemas.",
+        content: "El socio olvidó la clave. \n\nNo escalamos estos casos a Sistemas. El operador debe guiar al socio para que use el botón 'Olvidé mi contraseña'. \n\nPASO A PASO: El socio pone su mail, recibe un link y redefine su clave. Es instantáneo. Si nosotros abrimos un ticket, el socio tarda 48hs en algo que podía resolver en 2 minutos.",
+        video: "videos/ingreso.mp4",
+        quiz: { 
+            q: "El administrador de una escuela llama muy apurado porque no recuerda su clave y tiene que cargar las cuotas ya. ¿Cuál es nuestra respuesta?", 
+            opts: ["Pedirle que espere 48hs a que Sistemas le mande un sobre", "Generar un ticket interno de prioridad alta", "Pasarle nuestra propia clave de prueba", "Indicarle que use 'Olvidé mi contraseña' para recibir un link de reseteo al instante"], 
+            correct: 3 
+        }
+    },
+    {
+        title: "Solicitar Medios de Pago",
+        enfoque: "Vincular el 'motor' de la plataforma: las tarjetas y el CBU del banco.",
+        content: "Sin este paso, el sistema es una cáscara vacía. El comercio debe habilitar las marcas (Cabal, Visa, etc.) y declarar el CBU donde el Banco Credicoop le va a depositar la plata. \n\n💡 Dato de Soporte: Si el CBU no es del Credicoop, no se puede adherir a Mi Pago. La cuenta recaudadora debe ser de nuestra casa.",
+        video: "",
+        quiz: { 
+            q: "¿Puede un comercio usar Mi Pago si su cuenta principal de cobro es de otro banco (no Credicoop)?", 
+            opts: ["Solo si paga una comisión doble", "Sí, el sistema es multibanco", "No, la cuenta recaudadora (CBU) vinculada debe ser de Banco Credicoop", "Sí, pero solo para cobrar en efectivo"], 
+            correct: 2 
+        }
+    },
+    {
+        title: "Configurá tu plataforma",
+        enfoque: "La 'cara' del comercio: Logo, colores y confianza del socio pagador.",
+        content: "Personalizar la plataforma no es solo estética. Cuando un socio entra a pagar su expensa y ve el logo del consorcio y sus colores, siente seguridad. \n\nAdemás, configuramos los mails de aviso: cada vez que el sistema cobra, le manda un comprobante al socio. Esto evita que el socio llame al comercio preguntando '¿Te llegó mi pago?'.",
+        video: "videos/configuracion.mp4",
+        quiz: { 
+            q: "¿Qué beneficio operativo tiene configurar correctamente los avisos por mail al pagador?", 
+            opts: ["Reducir consultas al comercio porque el socio recibe su comprobante automáticamente", "Que el socio no reciba nada y tenga que llamar", "Que el banco gane más dinero por cada mail", "No tiene ningún beneficio operativo"], 
+            correct: 0 
+        }
+    },
+    {
+        title: "Gestión de Clientes",
+        enfoque: "Carga Masiva (CSV) vs Manual. El identificador único es sagrado.",
+        content: "Para instituciones con mucha gente (500 alumnos), el comercio usa la CARGA MASIVA (Excel/CSV). \n\n⚠️ OJO CON EL CÓDIGO DE PAGO: Es el DNI o el número de socio. Es lo que usa el sistema para saber quién pagó. Si el comercio carga mal el Código de Pago en el Excel, la plata va a entrar, pero no se le va a asignar a la persona correcta.",
+        video: "videos/carga_masiva.mp4",
+        quiz: { 
+            q: "Un club sube un archivo con 500 socios pero le pifió al DNI de la mitad. ¿Qué consecuencia tiene?", 
+            opts: ["El sistema corrige los DNI automáticamente", "No pasa nada, el nombre es lo que importa", "El archivo se borra solo a las 24hs", "Los pagos no se conciliarán correctamente con el socio que corresponde"], 
+            correct: 3 
+        }
+    },
+    {
+        title: "Medios vs Modalidades",
+        enfoque: "Diferenciar con claridad el instrumento (Medio) de la forma de cobro (Modalidad).",
+        content: "Es vital entender la diferencia:\n\n👉 MEDIOS DE PAGO: ¿Con qué paga el socio? (Ej: Tarjeta de crédito, CBU, Efectivo).\n\n👉 MODALIDAD DE PAGO: La forma en que se estructura el cobro. Incluye conceptos como:\n- Suscripción / Plan de suscripción\n- Donación\n- Cobro recurrente\n\n💡 Regla de oro: Si el socio dice 'no me debitaron la cuota', revisamos la MODALIDAD. Si dice 'el sistema me rebota la tarjeta', revisamos el MEDIO.",
+        video: "",
+        quiz: { 
+            q: "Una ONG quiere configurar un cobro automático que se descuente todos los meses a sus socios. ¿De qué estamos hablando?", 
+            opts: ["De un Medio de Pago", "De un error en la base de clientes", "De una Modalidad de Pago (Cobro Recurrente / Suscripción)", "De una carga manual"],                 
+            correct: 2 
+        }
+    },
+    {
+        title: "Beneficios de usar Mi Pago",
+        enfoque: "Refuerzo de argumentos para convencer al comercio de las ventajas del sistema.",
+        content: "Mi Pago centraliza todo. El administrador no tiene que estar chequeando el homebanking cada 5 minutos. El panel le dice quién pagó, cuándo y por qué medio. Es una herramienta de CONTROL. \n\nBeneficio extra: Acceso a reportes detallados en Excel para su propia contabilidad.",
+        video: "videos/caracteristicas.mp4",
+        quiz: { 
+            q: "¿Cuál es el valor agregado más importante para la contabilidad de un comercio?", 
+            opts: ["Tener que anotar los pagos en un cuaderno", "Poder descargar reportes centralizados de toda la cobranza", "Que los socios paguen cuando quieran", "No tener ningún tipo de control"], 
+            correct: 1 
+        }
+    },
+    {
+        title: "Enlaces de Pago y Cupones",
+        enfoque: "Soluciones para ventas rápidas por redes y para gente no bancarizada.",
+        content: "ENLACE: Link para WhatsApp. Ideal para vender algo puntual (ej: una rifa del club). \n\nCUPÓN (Efectivo): Si el socio es una persona mayor que no usa tarjetas, puede imprimir un cupón con código de barras e ir a pagar a Rapipago o Provincia Net. ¡Mi Pago no excluye a nadie!",
+        video: "videos/enlaces.mp4",
+        quiz: { 
+            q: "Un socio de un club no tiene tarjeta de crédito ni sabe usar el homebanking. ¿Cómo puede pagar su cuota por Mi Pago?", 
+            opts: ["Tiene que ir a la sede central del banco", "Debe pedirle la tarjeta a un vecino obligatoriamente", "No puede pagar por este sistema", "El comercio le genera un cupón para que pague en efectivo en redes como Rapipago"], 
+            correct: 3 
+        }
+    },
+    {
+        title: "Búsqueda y Estado de Operaciones",
+        enfoque: "Rastreo de pagos para dar respuesta inmediata a los reclamos.",
+        content: "Si el socio dice 'ya pagué' pero al comercio le figura 'PENDIENTE', significa que el socio sacó un cupón para Rapipago pero aún no fue a la caja. \n\nSi figura 'RECHAZADO', el problema es la tarjeta del socio (sin fondos, vencida). En este caso, el comercio no tiene la culpa, es el medio de pago del cliente.",
+        video: "",
+        quiz: { 
+            q: "Un cliente de una escuela dice que ya pagó pero la escuela no ve el dinero. Al buscar, el estado es 'RECHAZADO'. ¿Qué le decimos?", 
+            opts: ["Que verifique con su banco emisor por qué se rechazó el pago en su tarjeta", "Que el sistema de la escuela anda mal", "Que la escuela ya tiene la plata", "Que espere una semana a ver si cambia"], 
+            correct: 0 
+        }
+    },
+    {
+        title: "Conciliación de Pagos",
+        enfoque: "Gestionar la ansiedad del comercio sobre la acreditación del dinero.",
+        content: "'Mi cliente pagó ayer lunes y yo hoy martes no veo la plata en mi cuenta'. \n\nExplicación: Una cosa es la Fecha de Pago (cuando el socio hace clic) y otra la Fecha de Liquidación (cuando el banco deposita). Las tarjetas de crédito tienen plazos de liquidación que no son instantáneos. Debemos calmar al comercio y explicar estos plazos.",
+        video: "",
+        quiz: { 
+            q: "¿Por qué el dinero de una cobranza con tarjeta de crédito no aparece en el acto en el CBU del comercio?", 
+            opts: ["Porque hubo un error en la carga", "Porque el dinero se lo queda el operador de soporte", "Porque existen plazos de liquidación bancaria según el medio de pago", "Porque el socio canceló el pago"], 
+            correct: 2 
+        }
+    }
+];
+
+   let modules = []; let opsData = {}; let currentOpId = null;
+
+    onValue(ref(db, 'capacitacion'), (snapshot) => {
+        const data = snapshot.val();
+        if(data) { modules = data.modules || []; opsData = data.ops || {}; if(currentOpId) { renderGrid(); updateStatsUI(); } if(document.getElementById('admin-panel').style.display !== 'none') { renderAdminUsers(); } }
+    });
+
+    document.getElementById('btn-force-update').onclick = async () => {
+        if(confirm("ATENCIÓN: Se actualizarán los 11 módulos según la estructura 2026. ¿Continuar?")) {
+            await set(ref(db, 'capacitacion/modules'), estructuraNueva);
+            alert("¡Éxito! Nueva estructura cargada. Ya podés borrar el botón amarillo del código.");
+        }
+    };
+
+    window.startFlow = function() {
+        const fn = document.getElementById('input-fname').value.trim(); const ln = document.getElementById('input-lname').value.trim();
+        if(fn.length < 2 || ln.length < 2) return alert("¡Nombre y apellido obligatorios!");
+        const fullName = `${fn} ${ln}`.toUpperCase(); currentOpId = fullName.replace(/\s+/g, '_').toLowerCase();
+        if(!opsData[currentOpId]) { set(ref(db, `capacitacion/ops/${currentOpId}`), { name: fullName, score: 0, completed: [], answers: {}, date: new Date().toLocaleString('es-AR') }); }
+        document.getElementById('hero-section').style.display = 'none'; document.getElementById('main-course-container').style.display = 'block'; renderGrid(); updateStatsUI();
+    };
+
+    function renderGrid() {
+        const grid = document.getElementById('themes-grid'); grid.innerHTML = '';
+        modules.forEach((m, idx) => {
+            const isDone = currentOpId && opsData[currentOpId]?.completed?.includes(idx);
+            grid.innerHTML += `<div onclick="window.showTheme(${idx})" class="theme-card glass-effect p-8 rounded-[2rem] border ${isDone?'border-green-500/50 bg-green-500/5':'border-white/10'}"><div><p class="text-[9px] font-black opacity-30 mb-2 uppercase tracking-tighter">MOD ${idx+1}</p><h3 class="text-xl font-black leading-tight mb-2">${m.title || ''}</h3><p class="text-[10px] text-blue-200/50 italic line-clamp-2">${m.enfoque || ''}</p></div></div>`;
+        });
+        lucide.createIcons();
+    }
+
+    window.showTheme = function(idx) {
+        const m = modules[idx]; const op = opsData[currentOpId]; const isDone = op.completed?.includes(idx);
+        document.getElementById('main-course-container').style.display = 'none'; document.getElementById('theme-view').style.display = 'block';
+        document.getElementById('v-title').innerText = m.title;
+        const vEnf = document.getElementById('v-enfoque'); if(m.enfoque) { vEnf.style.display = 'block'; vEnf.innerText = m.enfoque; } else { vEnf.style.display = 'none'; }
+        document.getElementById('v-content').innerHTML = m.content ? m.content.replace(/\n/g, '<br>') : '';
+        const vArea = document.getElementById('v-video');
+        if(m.video) { vArea.style.display = 'block'; vArea.innerHTML = `<video id="active-video" controls class="w-full aspect-video rounded-3xl bg-black shadow-2xl"><source src="${m.video}" type="video/mp4"></video>`; document.getElementById('active-video').load(); } else { vArea.style.display = 'none'; }
+        const qz = m.quiz || { q: "", opts: [""], correct: 0 };
+        let qH = `<p class="text-2xl font-black mb-10 text-white leading-tight">${qz.q}</p>`;
+        qz.opts.forEach((o, i) => {
+            let style = 'border-white/10 hover:bg-white/5';
+            if(isDone) { if(i == qz.correct) style = 'border-green-500 bg-green-500/20'; else if(op.answers[idx]?.val == i) style = 'border-red-500 bg-red-500/20'; else style = 'opacity-30 border-white/5'; }
+            qH += `<label class="flex p-5 border rounded-2xl mb-4 items-center gap-4 transition-all ${style} ${isDone?'':'cursor-pointer'}"><input type="radio" name="qo" value="${i}" class="w-5 h-5" ${isDone?'disabled':''} ${isDone && op.answers[idx]?.val == i ? 'checked':''}> <span class="text-base font-medium">${o}</span></label>`;
+        });
+        document.getElementById('quiz-container').innerHTML = qH;
+        const btn = document.getElementById('v-btn'); btn.innerText = isDone ? "Volver a los Módulos" : "Confirmar Respuesta Final";
+        btn.onclick = isDone ? window.hideTheme : () => window.submitModule(idx);
+        lucide.createIcons();
+    };
+
+    window.submitModule = async function(idx) {
+        const sel = document.querySelector('input[name="qo"]:checked'); if(!sel) return alert("Elegí una opción.");
+        const isCorrect = parseInt(sel.value) === modules[idx].quiz.correct; const op = opsData[currentOpId];
+        if(!op.completed) op.completed = []; op.completed.push(idx);
+        if(!op.answers) op.answers = {}; op.answers[idx] = { val: sel.value, correct: isCorrect };
+        if(isCorrect) op.score += 150;
+        await update(ref(db, `capacitacion/ops/${currentOpId}`), op); window.hideTheme();
+    };
+
+    window.hideTheme = function() { document.getElementById('theme-view').style.display = 'none'; document.getElementById('main-course-container').style.display = 'block'; updateStatsUI(); };
+
+    function updateStatsUI() {
+        if(!currentOpId) return; const op = opsData[currentOpId]; const done = op.completed?.length || 0;
+        document.getElementById('count').innerText = `${done}/11`; document.getElementById('perc').innerText = `${Math.round((done/11)*100)}%`; document.getElementById('pts').innerText = op.score; document.getElementById('navbar-points').innerText = `${op.score} pts`;
+        if(done === 11) showFinalCert();
+    }
+
+    function showFinalCert() {
+        const op = opsData[currentOpId]; const err = Object.values(op.answers || {}).filter(x => !x.correct).length; const score = Math.round(100 - (err * (100/11)));
+        document.getElementById('main-course-container').style.display = 'none'; document.getElementById('cert-view').style.display = 'block';
+        document.getElementById('cert-user').innerText = op.name; document.getElementById('cert-score-display').innerText = `${score}%`; document.getElementById('cert-date').innerText = `Finalizado el ${op.date}`;
+        if(score < 85) { document.getElementById('cert-card').style.borderColor = '#ef4444'; document.getElementById('btn-download-cert').style.display = 'none'; }
+        let summaryHTML = '';
+        modules.forEach((m, i) => {
+            const ans = op.answers[i];
+            if(ans && m.quiz) {
+                const isCorr = ans.correct; const txtElegido = m.quiz.opts[ans.val]; const txtCorrecto = m.quiz.opts[m.quiz.correct];
+                let feedback = isCorr ? `<p class="text-sm mt-2 text-green-300"><b>Tu respuesta:</b> ${txtElegido}</p>` : `<p class="text-sm mt-2 text-red-400 line-through opacity-80"><b>Elegiste:</b> ${txtElegido}</p><p class="text-sm mt-2 text-green-400 font-bold"><b>Correcta:</b> ${txtCorrecto}</p>`;
+                summaryHTML += `<div class="bg-slate-900/80 p-6 rounded-2xl border ${isCorr ? 'border-green-500/30' : 'border-red-500/30'} text-left"><div class="flex justify-between items-start mb-2 border-b border-white/5 pb-2"><span class="text-[10px] uppercase font-bold text-slate-400">Módulo ${i+1}</span></div><span class="text-sm font-bold text-white">${m.quiz.q}</span><div class="bg-black/40 p-3 rounded-xl mt-3">${feedback}</div></div>`;
+            }
+        });
+        document.getElementById('cert-answers-list').innerHTML = summaryHTML;
+    }
+
+    document.getElementById('btn-open-faq').onclick = () => { document.getElementById('faq-panel').style.display = 'block'; lucide.createIcons(); };
+    document.getElementById('btn-close-faq').onclick = () => document.getElementById('faq-panel').style.display = 'none';
+    
+    window.openAdmin = function() { if(prompt("Clave:") === 'admin123') { document.getElementById('admin-panel').style.display = 'block'; renderAdminUsers(); renderEditorMenu(); } };
+
+    document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        btn.onclick = () => { document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.admin-content-tab').forEach(c => c.classList.add('hidden')); document.getElementById(btn.dataset.target).classList.remove('hidden'); }
+    });
+
+    function renderAdminUsers() {
+        const list = document.getElementById('admin-users-list'); const sorted = Object.entries(opsData).sort((a,b) => new Date(b[1].date) - new Date(a[1].date));
+        list.innerHTML = sorted.map(([id, u]) => `<div class="bg-white/5 p-6 rounded-[2rem] flex justify-between items-center border border-white/5"><div><p class="font-black text-xl">${u.name}</p><p class="text-[10px] opacity-40 uppercase tracking-widest">${u.date}</p></div><div class="flex items-center gap-10"><span class="font-mono text-2xl font-bold">${u.score} pts</span><button onclick="window.delU('${id}')" class="text-red-500"><i data-lucide="trash-2" class="w-5 h-5"></i></button></div></div>`).join('') || "No hay registros.";
+        lucide.createIcons();
+    }
+
+    window.delU = (id) => { if(confirm("¿Borrar?")) remove(ref(db, `capacitacion/ops/${id}`)); };
+
+    function renderEditorMenu() {
+        const menu = document.getElementById('editor-menu'); menu.innerHTML = modules.map((m, i) => `<button onclick="window.loadEdit(${i})" class="w-full text-left p-4 bg-white/5 rounded-2xl hover:bg-white/10 font-bold text-xs uppercase tracking-widest">Mod ${i+1}: ${(m.title || '').substring(0,25)}...</button>`).join('');
+    }
+
+    window.loadEdit = (idx) => {
+        const m = modules[idx]; document.getElementById('editor-form').classList.remove('hidden'); document.getElementById('edit-mod-title').innerText = `Editor Módulo ${idx+1}`;
+        document.getElementById('edit-title').value = m.title || ''; document.getElementById('edit-enfoque').value = m.enfoque || ''; document.getElementById('edit-content').value = m.content || ''; document.getElementById('edit-video').value = m.video || '';
+        const qz = m.quiz || { q: "", opts: ["","","",""], correct: 0 }; document.getElementById('edit-q').value = qz.q;
+        let optH = ''; qz.opts.forEach((o, i) => { optH += `<input type="text" value="${o}" class="w-full bg-slate-800 p-4 rounded-2xl text-xs edit-opt-input mb-2" data-idx="${i}">`; });
+        document.getElementById('edit-options-list').innerHTML = optH; document.getElementById('edit-correct').value = qz.correct;
+        document.getElementById('btn-save-module').onclick = async () => {
+            const newOpts = []; document.querySelectorAll('.edit-opt-input').forEach(inp => newOpts.push(inp.value));
+            const updated = { ...m, title: document.getElementById('edit-title').value, enfoque: document.getElementById('edit-enfoque').value, content: document.getElementById('edit-content').value, video: document.getElementById('edit-video').value || null, quiz: { q: document.getElementById('edit-q').value, opts: newOpts, correct: parseInt(document.getElementById('edit-correct').value) } };
+            await set(ref(db, `capacitacion/modules/${idx}`), updated); alert("Cambios guardados.");
+        };
+    };
+
+    window.downloadCert = function() {
+        const act = document.getElementById('cert-actions'); act.style.display = 'none';
+        html2canvas(document.getElementById('cert-card'), { scale: 2, backgroundColor: '#020617' }).then(canvas => { const a = document.createElement('a'); a.download = `Certificado_Refresh_${opsData[currentOpId].name}.png`; a.href = canvas.toDataURL(); a.click(); act.style.display = 'block'; });
+    };
+
+    window.exportCSV = function() {
+        let csv = "\ufeffOPERADOR;PUNTAJE (pts);%;ESTADO;FECHA;MOD 1;MOD 2;MOD 3;MOD 4;MOD 5;MOD 6;MOD 7;MOD 8;MOD 9;MOD 10;MOD 11\n";
+        Object.values(opsData).forEach(u => {
+            const err = Object.values(u.answers || {}).filter(x => !x.correct).length; const scorePerc = Math.round(100 - (err * (100/11))); const status = (scorePerc >= 85 && u.completed?.length === 11) ? 'APROBADO' : 'PENDIENTE';
+            let row = `${u.name};${u.score};${scorePerc}%;${status};${u.date}`;
+            for(let i=0; i<11; i++) {
+                if(u.answers && u.answers[i] !== undefined && modules[i] && modules[i].quiz) {
+                    const ansObj = u.answers[i]; const m = modules[i]; const txtElegido = m.quiz.opts[ansObj.val] ? m.quiz.opts[ansObj.val].replace(/;/g, ',').replace(/\n/g, ' ') : "N/A"; const txtCorrecto = m.quiz.opts[m.quiz.correct] ? m.quiz.opts[m.quiz.correct].replace(/;/g, ',').replace(/\n/g, ' ') : "N/A";
+                    row += ansObj.correct ? `;CORRECTA: ${txtElegido}` : `;INCORRECTA (Eligió: ${txtElegido} - Correcta: ${txtCorrecto})`;
+                } else { row += `;INCOMPLETO`; }
+            }
+            csv += row + "\n";
+        });
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' }); const a = document.createElement('a'); a.href = window.URL.createObjectURL(blob); a.download = `Reporte_Refresh_11Mod.csv`; a.click();
+    };
+
+    document.getElementById('btn-open-admin').onclick = window.openAdmin;
+    document.getElementById('btn-close-admin').onclick = () => document.getElementById('admin-panel').style.display = 'none';
+    document.getElementById('btn-start').onclick = window.startFlow;
+    document.getElementById('btn-back').onclick = window.hideTheme;
+    document.getElementById('btn-download-cert').onclick = window.downloadCert;
+    document.getElementById('btn-export-csv').onclick = window.exportCSV;
+    lucide.createIcons();
+  </script>
+ </body>
+</html>
